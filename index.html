@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsa de Valores - SSE</title>
+    <style>
+        /* Estilos básicos para deixar a nossa aplicação bonita */
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f9; padding: 50px; }
+        .acao { background: white; padding: 20px; margin: 10px auto; width: 300px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-size: 24px; font-weight: bold; }
+        .simbolo { color: #555; font-size: 18px; display: block; margin-bottom: 5px; }
+        .preco { color: #28a745; }
+    </style>
+</head>
+<body>
+
+    <h1>Simulador de Mercado 📈</h1>
+    <p>Atualizações em tempo real recebidas via Server-Sent Events</p>
+
+    <div class="acao"><span class="simbolo">Apple (AAPL)</span> $<span id="preco-AAPL" class="preco">...</span></div>
+    <div class="acao"><span class="simbolo">Google (GOOG)</span> $<span id="preco-GOOG" class="preco">...</span></div>
+    <div class="acao"><span class="simbolo">Tesla (TSLA)</span> $<span id="preco-TSLA" class="preco">...</span></div>
+
+    <script>
+        // 1. Criamos a conexão com a rota '/cotacoes' do nosso servidor
+        // O EventSource faz todo o trabalho pesado de manter a conexão aberta
+        const eventSource = new EventSource('/cotacoes');
+
+        // 2. O evento 'onmessage' é disparado SEMPRE que o servidor envia "data: ..."
+        eventSource.onmessage = function(evento) {
+            // Os dados chegam como texto, por isso precisamos de os converter para Objeto JavaScript
+            const precosAtuais = JSON.parse(evento.data);
+
+            // 3. Atualizamos o texto (innerText) de cada elemento HTML na tela
+            document.getElementById('preco-AAPL').innerText = precosAtuais.AAPL;
+            document.getElementById('preco-GOOG').innerText = precosAtuais.GOOG;
+            document.getElementById('preco-TSLA').innerText = precosAtuais.TSLA;
+            
+            console.log("Preços atualizados!", precosAtuais);
+        };
+
+        // Opcional: Lidar com erros de conexão
+        eventSource.onerror = function(erro) {
+            console.error("Erro na ligação SSE. O navegador vai tentar reconectar-se automaticamente.", erro);
+        };
+    </script>
+</body>
+</html>
